@@ -1,6 +1,6 @@
 # Veil
 
-**The AI that reads your blood report without learning your name.**
+**The AI that reads your blood report without learning your name: 0 identifiers leave your device, and you can check every byte.**
 
 Veil explains a lab report in plain language. Gemini Nano, running inside Chrome, reads the report and seals everything that says who you are. Cloud Gemini only ever receives anonymous numbers, and you watch the exact packet before it leaves.
 
@@ -90,6 +90,15 @@ npm run build    # then: firebase deploy
 ## Stack
 
 React 19, TypeScript, Vite, Tailwind CSS 4, Framer Motion, Web Audio (all sound is synthesised, no audio files), Firebase JS SDK 13 (`firebase/ai`, App Check, Auth, Firestore, Remote Config), Firebase Hosting.
+
+## What is live and what is not
+
+| | Status |
+|---|---|
+| Firebase AI Logic calls (read, explain, ask) with `inferenceSource` in the ledger | Live in the app |
+| Deterministic sealing and packet rebuild | Live, covered by `npm test` |
+| Gemini Nano on device | Live in Chrome desktop with the Prompt API; elsewhere Veil says so and, in Device only mode, sends nothing |
+| Sample reports and the sample photo | Invented people and values |
 
 ## Limits
 

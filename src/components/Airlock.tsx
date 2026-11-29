@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { sfx } from '../lib/sound'
 import type { Span } from '../lib/scrub'
 import type { Identifier, Packet, ReportInput, Source } from '../lib/types'
@@ -103,6 +103,11 @@ export function Airlock(props: {
         <p className="font-mono text-[12px] uppercase tracking-[0.25em] text-fog/80">Step 2 · the airlock</p>
         <h2 className="mt-2 font-serif text-5xl">This is everything that would leave</h2>
         <p className="mx-auto mt-3 max-w-2xl text-mist">Left stays with you. Right is the whole packet for the cloud model. Check it, then open the airlock yourself.</p>
+        <div className="mx-auto mt-6 flex max-w-xl justify-center gap-3">
+          <Stat n={identifiers.length} label="identifiers sealed" tone="text-identity" />
+          <Stat n={props.spans.reduce((t, sp) => t + sp.end - sp.start, 0)} label="characters of you, hidden" tone="text-device" />
+          <Stat n={0} label="about you, in the packet" tone="text-cloud" />
+        </div>
       </div>
 
       <div className="grid items-stretch gap-5 lg:grid-cols-[1.25fr_auto_1fr]">
@@ -226,5 +231,26 @@ function Chip({ k, v }: { k: string; v: string }) {
     <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1">
       <span className="text-mist">{k}</span> <span className="font-medium text-fog">{v}</span>
     </span>
+  )
+}
+
+function Stat({ n, label, tone }: { n: number; label: string; tone: string }) {
+  const [v, setV] = useState(0)
+  useEffect(() => {
+    let raf = 0
+    const t0 = performance.now()
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / 900)
+      setV(Math.round(n * (1 - Math.pow(1 - k, 3))))
+      if (k < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [n])
+  return (
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="glass flex-1 rounded-2xl px-4 py-3 text-center">
+      <p className={`font-serif text-4xl tabular-nums ${tone}`}>{v}</p>
+      <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-mist">{label}</p>
+    </motion.div>
   )
 }
